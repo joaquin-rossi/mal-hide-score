@@ -1,0 +1,25 @@
+{
+    "manifest_version": 3,
+    "name": "MyAnimeList hide score",
+    "version": "1.0",
+    "description": "Hide the score on the MyAnimeLists page for an anime to avoid spoilers.",
+    "permissions": [
+        "storage"
+    ],
+    "action": {
+        "default_icon": "icons/128.png",
+        "default_popup": "popup.html"
+    },
+    "icons": {
+        "16": "icons/16.png",
+        "48": "icons/48.png",
+        "128": "icons/128.png"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://myanimelist.net/anime/*"],
+            "js": ["content.js"],
+            "run_at": "document_start"
+        }
+    ]
+}
