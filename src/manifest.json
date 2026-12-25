@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "MyAnimeList hide score",
     "version": "1.0",
-    "description": "Hide the score on the MyAnimeLists page for an anime to avoid spoilers.",
+    "description": "Hide anime and manga scores on MyAnimeList to avoid spoilers.",
     "permissions": [
         "storage"
     ],
@@ -17,7 +17,19 @@
     },
     "content_scripts": [
         {
-            "matches": ["https://myanimelist.net/anime/*"],
+            "matches": [
+                "https://myanimelist.net/",
+                "https://myanimelist.net/?*",
+                "https://myanimelist.net/anime/*",
+                "https://myanimelist.net/anime.php*",
+                "https://myanimelist.net/manga/*",
+                "https://myanimelist.net/manga.php*",
+                "https://myanimelist.net/topanime.php*",
+                "https://myanimelist.net/topmanga.php*",
+                "https://myanimelist.net/search/*",
+                "https://myanimelist.net/people/*"
+            ],
+            "css": ["content.css"],
             "js": ["content.js"],
             "run_at": "document_start"
         }

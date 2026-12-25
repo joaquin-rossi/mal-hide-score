@@ -3,7 +3,8 @@
 all:
 
 dist:
-	cd src && zip -r ../mal-hide-score.zip .
+	rm -f mal-hide-score.zip
+	cd src && zip -r ../mal-hide-score.zip . -x "*.DS_Store"
 
 icons:
 	magick src/icons/128.png -resize 16x16 src/icons/16.png
