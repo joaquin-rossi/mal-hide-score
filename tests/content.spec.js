@@ -80,9 +80,11 @@ test("revela con hover y vuelve a ocultar con clic", async ({ openPage }) => {
     const page = await openPage(TITLE);
     const score = page.locator(".fl-l.score");
 
+    await expect(score).toHaveAttribute("title", "Keep hovering to reveal");
     await score.hover();
     await expect(score).toHaveText("9.11");
     await expect(page.locator(".numbers.ranked")).toHaveText("Ranked -");
+    await expect(score).toHaveAttribute("title", "Click to hide");
     await score.click();
     await expect(score).toHaveText("-");
 });
