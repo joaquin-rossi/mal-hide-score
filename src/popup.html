@@ -1,88 +1,64 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <style>
-        body {
-            margin: 0;
-            padding: 8px;
-            background: #111;
-            color: #fff;
-            width: 220px;
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-height: 30px;
-        }
-
-        label {
-            white-space: nowrap;
-        }
-
-        button {
-            background: #222;
-            color: #fff;
-            border: 1px solid #444;
-            width: 28px;
-            height: 28px;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        input[type="number"] {
-            width: 50px;
-            text-align: center;
-            color: #fff;
-            background: #111;
-            border: 1px solid #444;
-
-            /* hide native spinners */
-            appearance: textfield;
-        }
-
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            appearance: none;
-            margin: 0;
-        }
-    </style>
+    <title>MyAnimeList hide score</title>
+    <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-    <h3>MyAnimeList hide score</h3>
+    <label class="row header">
+        <h1>Hide scores</h1>
+        <input id="enabled" type="checkbox" class="switch">
+    </label>
 
-    <div class="row">
-        <label for="cutoff">Cutoff</label>
+    <fieldset id="settings">
+        <label class="row">
+            Show if above or below
+            <input id="cutoff-enable" type="checkbox" class="switch">
+        </label>
 
-        <input
-            id="cutoff-enable"
-            type="checkbox"
-        >
+        <div id="cutoff-row" class="row detail">
+            <span id="cutoff-example" class="muted"></span>
 
-        <button id="cutoff-dec" aria-label="Decrease cutoff">−</button>
+            <div class="stepper">
+                <button id="cutoff-dec" type="button" aria-label="Decrease cutoff">−</button>
+                <input
+                    id="cutoff-number"
+                    type="number"
+                    aria-label="Cutoff"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                >
+                <button id="cutoff-inc" type="button" aria-label="Increase cutoff">+</button>
+            </div>
+        </div>
 
-        <input
-            id="cutoff-number"
-            type="number"
-            value="7"
-            min="0"
-            max="10"
-            step="0.1"
-        >
+        <label class="row">
+            Hide ranking
+            <input id="hide-ranking" type="checkbox" class="switch">
+        </label>
 
-        <button id="cutoff-inc" aria-label="Increase cutoff">+</button>
-    </div>
+        <div class="row" role="radiogroup" aria-labelledby="hold-label">
+            <span id="hold-label">Hover to reveal</span>
+            <div class="segments">
+                <label><input type="radio" name="hold" value="500"><span>0.5s</span></label>
+                <label><input type="radio" name="hold" value="1000"><span>1s</span></label>
+                <label><input type="radio" name="hold" value="2000"><span>2s</span></label>
+            </div>
+        </div>
 
-    <div class="row">
-        <label for="hide-ranking">Hide ranking</label>
-
-        <input
-            id="hide-ranking"
-            type="checkbox"
-        >
-    </div>
+        <div class="group" role="group" aria-labelledby="statuses-label">
+            <span id="statuses-label">Don't hide titles I've marked as</span>
+            <div class="chips">
+                <label><input type="checkbox" name="status" value="1"><span>Watching</span></label>
+                <label><input type="checkbox" name="status" value="2"><span>Completed</span></label>
+                <label><input type="checkbox" name="status" value="3"><span>On hold</span></label>
+                <label><input type="checkbox" name="status" value="4"><span>Dropped</span></label>
+                <label><input type="checkbox" name="status" value="6"><span>Planned</span></label>
+            </div>
+        </div>
+    </fieldset>
 
     <script src="popup.js"></script>
 </body>

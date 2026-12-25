@@ -1,8 +1,21 @@
 /* Se ocultan desde el primer render; content.js los muestra cuando corresponde. */
-.score-label:not(td):not([data-mhs-ready]),
+.score-label:not(td, .your-score *, [data-mhs-ready]),
+.scormem-item.score:not([data-mhs-ready]),
+.score-val:not([data-mhs-ready]),
+.js-seasonal-anime .stars:not([data-mhs-ready]),
+.ranking-unit .info:not([data-mhs-ready]),
+.list.di-t .fn-grey4:not([data-mhs-ready]),
+.js-block-list tr:not([data-mhs-ready]),
 .numbers.ranked strong:not([data-mhs-ready]),
 .js-statistics-info[data-id="info2"]:not([data-mhs-ready]) {
     visibility: hidden !important;
+}
+
+[data-mhs-active] {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* Gráfico de votos de /stats: un guión en lugar de cada barra.

@@ -1,6 +1,6 @@
 # mal-hide-score
 
-Chrome extension that hides anime scores on [MyAnimeList](https://myanimelist.net) to avoid spoilers.
+Chrome extension that hides anime and manga scores on [MyAnimeList](https://myanimelist.net) to avoid spoilers.
 
 ![](docs/demo.gif)
 
@@ -10,12 +10,17 @@ Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/myan
 
 ## Usage
 
-- Scores are replaced with `-` on anime pages and on the season and genre lists.
-- The score distribution on the stats page is hidden too.
-- Hover over anything hidden for 2 seconds to reveal it. Click it to hide it again.
-- In the extension popup:
-  - **Cutoff** shows whether the score is below (`< 7`) or at least (`≥ 7`) the number you choose.
-  - **Hide ranking** also replaces the anime's ranking with `-`.
+Scores are replaced with `-` on anime and manga pages, the home page, search results, rankings, people pages, and season, genre and studio lists. The score distribution on the stats page is hidden too.
+
+To reveal something, keep the pointer over it (or press and hold on a touchscreen), or focus it and press Enter. Click it to hide it again.
+
+In the extension popup you can:
+
+- Turn the extension off without uninstalling it.
+- **Show if above or below**: show whether the score is below (`< 7`) or at least (`≥ 7`) the number you choose.
+- **Hide ranking**: also replace the ranking with `-`.
+- **Hover to reveal**: choose how long it takes to reveal a score.
+- **Don't hide titles I've marked as**: keep scores visible depending on the title's status in your list, for example Completed.
 
 ## Development
 

@@ -3,11 +3,17 @@ const DEFAULT_CUTOFF = 7;
 // chrome.storage.sync admite 120 escrituras por minuto.
 const SAVE_DELAY_MS = 500;
 
+const $enabled = document.getElementById("enabled");
+const $settings = document.getElementById("settings");
 const $cutoffEnable = document.getElementById("cutoff-enable");
+const $cutoffRow = document.getElementById("cutoff-row");
+const $cutoffExample = document.getElementById("cutoff-example");
 const $cutoffNumber = document.getElementById("cutoff-number");
 const $cutoffDec = document.getElementById("cutoff-dec");
 const $cutoffInc = document.getElementById("cutoff-inc");
 const $hideRanking = document.getElementById("hide-ranking");
+const $holds = [...document.getElementsByName("hold")];
+const $statuses = [...document.getElementsByName("status")];
 
 const MIN = Number($cutoffNumber.min);
 const MAX = Number($cutoffNumber.max);
@@ -17,35 +23,43 @@ const STEP = Number($cutoffNumber.step);
 let cutoff = DEFAULT_CUTOFF;
 let saveTimer = null;
 
-chrome.storage.sync.get(["cutoff", "hideRanking"], config => {
+chrome.storage.sync.get({
+    enabled: true,
+    cutoff: null,
+    lastCutoff: DEFAULT_CUTOFF,
+    hideRanking: false,
+    holdMs: 2000,
+    visibleStatuses: [],
+}, config => {
+    $enabled.checked = config.enabled;
     $cutoffEnable.checked = config.cutoff != null;
-    $hideRanking.checked = Boolean(config.hideRanking);
-    cutoff = clamp(config.cutoff ?? DEFAULT_CUTOFF);
+    $hideRanking.checked = config.hideRanking;
+    $holds.forEach($hold => $hold.checked = Number($hold.value) === config.holdMs);
+    $statuses.forEach($status => $status.checked = config.visibleStatuses.includes(Number($status.value)));
+
+    // `lastCutoff` recuerda el valor mientras la comparación está desactivada.
+    cutoff = clamp(config.cutoff ?? config.lastCutoff);
     $cutoffNumber.value = cutoff;
-    toggleCutoffNumber();
+    render();
 });
 
 function clamp(value) {
     return Math.min(MAX, Math.max(MIN, value));
 }
 
-function setVisibility($element, visibility) {
-    $element.style.visibility = visibility ? "visible" : "hidden";
-}
-
-function toggleCutoffNumber() {
-    const enabled = $cutoffEnable.checked;
-
-    [$cutoffNumber, $cutoffDec, $cutoffInc].forEach($element => {
-        $element.disabled = !enabled;
-        setVisibility($element, enabled);
-    });
+function render() {
+    $settings.disabled = !$enabled.checked;
+    $cutoffRow.hidden = !$cutoffEnable.checked;
+    $cutoffExample.textContent = `< ${cutoff} or ≥ ${cutoff}`;
 }
 
 function save() {
     clearTimeout(saveTimer);
     saveTimer = null;
-    chrome.storage.sync.set({ cutoff: $cutoffEnable.checked ? cutoff : null });
+    chrome.storage.sync.set({
+        cutoff: $cutoffEnable.checked ? cutoff : null,
+        lastCutoff: cutoff,
+    });
 }
 
 function scheduleSave() {
@@ -58,10 +72,13 @@ window.addEventListener("pagehide", () => {
     if (saveTimer !== null) save();
 });
 
+$enabled.addEventListener("change", () => {
+    render();
+    chrome.storage.sync.set({ enabled: $enabled.checked });
+});
+
 $cutoffEnable.addEventListener("change", () => {
-    cutoff = DEFAULT_CUTOFF;
-    $cutoffNumber.value = cutoff;
-    toggleCutoffNumber();
+    render();
     scheduleSave();
 });
 
@@ -69,12 +86,24 @@ $hideRanking.addEventListener("change", () => {
     chrome.storage.sync.set({ hideRanking: $hideRanking.checked });
 });
 
+$holds.forEach($hold => $hold.addEventListener("change", () => {
+    chrome.storage.sync.set({ holdMs: Number($hold.value) });
+}));
+
+$statuses.forEach($status => $status.addEventListener("change", () => {
+    const visibleStatuses = $statuses
+        .filter($status => $status.checked)
+        .map($status => Number($status.value));
+    chrome.storage.sync.set({ visibleStatuses });
+}));
+
 // Mientras se escribe, se ignoran los valores vacíos o fuera de rango.
 $cutoffNumber.addEventListener("input", () => {
     const value = $cutoffNumber.valueAsNumber;
     if (isNaN(value) || value !== clamp(value)) return;
 
     cutoff = value;
+    render();
     scheduleSave();
 });
 
@@ -90,6 +119,7 @@ function setCutoff(value) {
     if (value === cutoff) return;
 
     cutoff = value;
+    render();
     scheduleSave();
 }
 
