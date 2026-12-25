@@ -20,7 +20,7 @@ In the extension popup you can:
 - **Show if above or below**: show whether the score is below (`< 7`) or at least (`≥ 7`) the number you choose.
 - **Hide ranking**: also replace the ranking with `-`.
 - **Hover to reveal**: choose how long it takes to reveal a score.
-- **Don't hide titles I've marked as**: keep scores visible depending on the title's status in your list, for example Completed.
+- **Don't hide titles I've marked as**: keep scores visible depending on the title's status in your list, by default Completed and On hold.
 
 ## Development
 
