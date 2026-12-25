@@ -41,6 +41,9 @@ chrome.storage.sync.get({
     cutoff = clamp(config.cutoff ?? config.lastCutoff);
     $cutoffNumber.value = cutoff;
     render();
+
+    // Hasta acá, un cambio del usuario se hubiera perdido.
+    document.body.inert = false;
 });
 
 function clamp(value) {

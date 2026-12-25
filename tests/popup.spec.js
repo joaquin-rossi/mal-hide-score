@@ -64,3 +64,17 @@ test("guarda el tiempo de hover y los estados", async ({ popup }) => {
     await expect.poll(() => getConfig(popup)).toMatchObject({ holdMs: 500 });
     await expect.poll(async () => (await getConfig(popup)).visibleStatuses.sort()).toEqual([1, 2, 3]);
 });
+
+test("no pierde cambios hechos antes de cargar la configuración", async ({ popup }) => {
+    await popup.addInitScript(() => {
+        const get = chrome.storage.sync.get.bind(chrome.storage.sync);
+        chrome.storage.sync.get = (keys, callback) => {
+            if (!callback) return get(keys);
+            setTimeout(() => get(keys, callback), 500);
+        };
+    });
+    await popup.reload();
+
+    await popup.getByLabel("Above or below hint").check();
+    await expect.poll(() => getConfig(popup)).toMatchObject({ cutoff: 7 });
+});
