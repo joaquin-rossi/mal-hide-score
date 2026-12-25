@@ -21,6 +21,12 @@ const STATUS_BY_CLASS = {
 // Un anime o manga dentro de un listado.
 const ITEM = ".js-seasonal-anime, .ranking-list, .ranking-unit, .js-block-list tr, .list.di-t, .js-people-staff, .js-people-character, .js-people-manga";
 
+// Zona que responde al mouse: más grande que el valor, que puede ser solo un guión.
+const AREA = ".fl-l.score, .numbers.ranked, .js-statistics-info, .top-ranking-score-col, .scormem-item, .stars, .spaceit_pad, .js-block-list td";
+
+// Espera antes de empezar, para no reaccionar al cruzar la página con el mouse.
+const HOLD_DELAY_MS = 150;
+
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Elementos que se ocultan: { refresh, check }.
@@ -56,7 +62,7 @@ function run() {
     // En /stats, las celdas <td> son los nombres de las filas del gráfico.
     setup(".score-label:not(td, .your-score *), .scormem-item.score, .score-val, .js-seasonal-anime .stars", $element => {
         const $text = findText($element);
-        return $text && setupScore($element, $text);
+        return $text && wrapText($text, 0, setupScore);
     });
 
     // Puntaje en medio de un texto: "scored 8.99".
@@ -90,7 +96,7 @@ function run() {
 
     setup(".numbers.ranked strong", $element => {
         const $text = findText($element);
-        return $text && setupRanking($element, $text);
+        return $text && wrapText($text, 0, setupRanking);
     });
 
     document.querySelectorAll("td.score-label").forEach($cell => {
@@ -131,7 +137,7 @@ function findText($element) {
     return [...$element.childNodes].find($node => isText($node) && $node.data.trim());
 }
 
-// Mueve a un <span> propio el valor que empieza en `start`.
+// Mueve a un elemento propio el valor que empieza en `start`.
 function wrapText($text, start, callback) {
     const offset = $text.data.slice(start).search(/\S/);
     if (offset === -1) return false;
@@ -143,11 +149,11 @@ function wrapText($text, start, callback) {
     const end = $value.data.search(/\s/);
     if (end !== -1) $value.splitText(end);
 
-    const $span = document.createElement("span");
-    $span.style.display = "inline-block";
-    $value.replaceWith($span);
-    $span.append($value);
-    return callback($span, $value);
+    // No es un <span> porque MAL les da estilo a los que están dentro del puntaje.
+    const $wrapper = document.createElement("mhs-value");
+    $value.replaceWith($wrapper);
+    $wrapper.append($value);
+    return callback($wrapper, $value);
 }
 
 // Las sugerencias del buscador se vuelven a dibujar solas, así que ahí no se puede revelar.
@@ -208,6 +214,7 @@ function getPageStatus() {
 }
 
 function setupScore($label, $text) {
+    $label.setAttribute("data-mhs-value", "score");
     const original = $text.data;
     const score = Number(original);
     if (!original.trim() || isNaN(score)) return false; // "N/A"
@@ -221,6 +228,7 @@ function setupScore($label, $text) {
 }
 
 function setupRanking($ranking, $text) {
+    $ranking.setAttribute("data-mhs-value", "ranking");
     const original = $text.data;
     if (!original.includes("#")) return false; // "N/A"
 
@@ -236,23 +244,42 @@ function setupChart($table) {
     setupReveal($table, {
         show: () => $table.setAttribute("data-mhs-revealed", ""),
         hide: () => $table.removeAttribute("data-mhs-revealed"),
-        shake: false,
+        reveal: () => {
+            $table.querySelectorAll(".updatesBar").forEach($bar => {
+                $bar.style.transformOrigin = "left";
+                $bar.animate({ transform: ["scaleX(0)", "scaleX(1)"] }, { duration: 400, easing: "ease-out" });
+            });
+        },
+        $area: $table,
     });
 }
 
-function setupReveal($label, { show, hide, enabled = () => true, shake = true }) {
-    const originalTitle = $label.getAttribute("title");
+function findArea($label) {
+    return !$label.closest(".hoverinfo") && $label.closest(AREA) || $label;
+}
+
+function unblur($label) {
+    $label.animate(
+        { filter: ["blur(6px)", "blur(0)"], opacity: [0.4, 1] },
+        { duration: 200, easing: "ease-out" }
+    );
+}
+
+function setupReveal($label, {
+    show,
+    hide,
+    enabled = () => true,
+    reveal = () => unblur($label),
+    $area = findArea($label),
+}) {
+    const originalTitle = $area.getAttribute("title");
 
     // Si la configuración pide ocultarlo.
     let active;
     // Si se está mostrando.
     let revealed;
     let revealedOnPress = false;
-
     let timer;
-    let $overlay;
-    let start;
-    let raf;
 
     function shouldHide() {
         return Boolean(config.enabled && enabled() &&
@@ -260,18 +287,20 @@ function setupReveal($label, { show, hide, enabled = () => true, shake = true })
     }
 
     function refresh() {
-        cleanup();
+        cancel();
         active = shouldHide();
         setRevealed(!active);
 
-        // Los elementos ocultos también se pueden revelar con el teclado.
+        $area.toggleAttribute("data-mhs-area", active);
         $label.toggleAttribute("data-mhs-active", active);
         if (active) {
+            // Los elementos ocultos también se pueden revelar con el teclado.
             $label.tabIndex = 0;
         } else {
             $label.removeAttribute("tabindex");
-            if (originalTitle === null) $label.removeAttribute("title");
-            else $label.title = originalTitle;
+            $label.removeAttribute("aria-description");
+            if (originalTitle === null) $area.removeAttribute("title");
+            else $area.title = originalTitle;
         }
     }
 
@@ -284,73 +313,45 @@ function setupReveal($label, { show, hide, enabled = () => true, shake = true })
         if (revealed) show();
         else hide();
 
-        if (active) $label.title = revealed ? "Click to hide" : "Hold the pointer here to reveal";
-    }
-
-    function create() {
-        const pos = getComputedStyle($label).position;
-        if (pos === "static") $label.style.position = "relative";
-        $label.style.overflow = "hidden";
-
-        $overlay = document.createElement("div");
-        Object.assign($overlay.style, {
-            position: "absolute",
-            left: "0",
-            top: "0",
-            height: "100%",
-            width: "0%",
-            background: "currentColor",
-            opacity: "0.25",
-            pointerEvents: "none"
-        });
-        $label.appendChild($overlay);
-
-        start = performance.now();
-        raf = requestAnimationFrame(tick);
-    }
-
-    function tick(now) {
-        const p = Math.min(1, Math.max(0, (now - start) / config.holdMs));
-
-        $overlay.style.width = (p * 100) + "%";
-
-        if (shake && !reduceMotion.matches) {
-            const jx = Math.sin(now * 0.02) * 1.5;
-            const jy = Math.cos(now * 0.03) * 1.5;
-            $label.style.transform = `translate(${jx}px, ${jy}px)`;
+        $label.toggleAttribute("data-mhs-hidden", !revealed);
+        if (active) {
+            $area.title = revealed ? "Click to hide" : "Hold the pointer here to reveal";
+            $label.setAttribute("aria-description", revealed ? "Press Enter to hide" : "Press Enter to reveal");
         }
-
-        raf = requestAnimationFrame(tick);
     }
 
-    function cleanup() {
+    function revealByUser() {
+        cancel();
+        setRevealed(true);
+        if (!reduceMotion.matches) reveal();
+    }
+
+    // La línea de progreso avanza y retrocede con transiciones, en content.css.
+    function hold() {
+        if (revealed) return;
+        cancel();
+        $label.style.setProperty("--mhs-hold", `${config.holdMs}ms`);
+        $label.style.setProperty("--mhs-delay", `${HOLD_DELAY_MS}ms`);
+        $label.setAttribute("data-mhs-holding", "");
+        timer = setTimeout(() => {
+            revealByUser();
+            revealedOnPress = true;
+        }, HOLD_DELAY_MS + config.holdMs);
+    }
+
+    function cancel() {
         clearTimeout(timer);
-        cancelAnimationFrame(raf);
-
-        if (!$overlay) return;
-        $overlay.remove();
-        $overlay = null;
-
-        $label.style.position = "";
-        $label.style.overflow = "";
-        $label.style.transform = "";
+        $label.removeAttribute("data-mhs-holding");
     }
 
     // Con mouse alcanza con pasar por encima; en pantallas táctiles, mantener apretado.
-    $label.addEventListener("pointerenter", () => {
-        if (revealed) return;
-        cleanup();
-        create();
-        timer = setTimeout(() => {
-            cleanup();
-            setRevealed(true);
-            revealedOnPress = true;
-        }, config.holdMs);
-    });
-    $label.addEventListener("pointerleave", cleanup);
+    $area.addEventListener("pointerenter", hold);
+    $area.addEventListener("pointerleave", cancel);
 
-    $label.addEventListener("pointerdown", () => revealedOnPress = false);
-    $label.addEventListener("click", () => {
+    $area.addEventListener("pointerdown", () => revealedOnPress = false);
+    $area.addEventListener("click", event => {
+        if (event.target.closest("a, button")) return;
+
         // Al soltar después de revelar no se vuelve a ocultar.
         if (active && revealed && !revealedOnPress) setRevealed(false);
     });
@@ -358,8 +359,8 @@ function setupReveal($label, { show, hide, enabled = () => true, shake = true })
     $label.addEventListener("keydown", event => {
         if (!active || event.target !== $label || (event.key !== "Enter" && event.key !== " ")) return;
         event.preventDefault();
-        cleanup();
-        setRevealed(!revealed);
+        if (revealed) setRevealed(false);
+        else revealByUser();
     });
 
     items.set($label, { refresh, check });

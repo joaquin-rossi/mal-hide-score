@@ -11,11 +11,58 @@
     visibility: hidden !important;
 }
 
-[data-mhs-active] {
+[data-mhs-area] {
     cursor: pointer;
     touch-action: manipulation;
+}
+
+[data-mhs-active] {
+    position: relative;
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* El ancho reservado es igual para todos: al revelar no se mueve nada
+   y el espacio no da pistas. */
+[data-mhs-active][data-mhs-value] {
+    /* Pegada al texto: el alto de línea cambia mucho entre páginas. */
+    --mhs-line: min(50% + 0.6em, 100% + 2px) 0 auto;
+    display: inline-block;
+    min-width: 4.5ch;
+    text-align: center;
+    white-space: nowrap;
+}
+
+[data-mhs-active][data-mhs-value="ranking"] {
+    min-width: 5.5ch;
+}
+
+/* Subrayado punteado: hay algo oculto. */
+[data-mhs-hidden][data-mhs-value]::before {
+    content: "";
+    position: absolute;
+    inset: var(--mhs-line, auto 0 -2px);
+    border-bottom: 1px dotted;
+    opacity: 0.5;
+}
+
+/* Línea de progreso. Si se cancela, retrocede. */
+[data-mhs-hidden]::after {
+    content: "";
+    position: absolute;
+    inset: var(--mhs-line, auto 0 -2px);
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms ease-out;
+}
+
+[data-mhs-holding]::after {
+    transform: scaleX(1);
+    transition: transform var(--mhs-hold) linear var(--mhs-delay);
 }
 
 /* Gráfico de votos de /stats: un guión en lugar de cada barra.
