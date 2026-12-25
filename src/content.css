@@ -1,6 +1,24 @@
 /* Se ocultan desde el primer render; content.js los muestra cuando corresponde. */
 .score-label:not(td):not([data-mhs-ready]),
-html:not([data-mhs-show-ranking]) .numbers.ranked,
-html:not([data-mhs-show-ranking]) .js-statistics-info[data-id="info2"] {
+.numbers.ranked strong:not([data-mhs-ready]),
+.js-statistics-info[data-id="info2"]:not([data-mhs-ready]) {
     visibility: hidden !important;
+}
+
+/* Gráfico de votos de /stats: un guión en lugar de cada barra.
+   Con ">" porque MAL anida esta tabla dentro de otra. */
+table:not([data-mhs-revealed]) > tbody > tr > td.score-label + td {
+    position: relative;
+}
+
+table:not([data-mhs-revealed]) > tbody > tr > td.score-label + td > * {
+    visibility: hidden !important;
+}
+
+table:not([data-mhs-revealed]) > tbody > tr > td.score-label + td::before {
+    content: "-";
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
 }
