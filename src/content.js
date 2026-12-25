@@ -315,7 +315,9 @@ function setupReveal($label, {
 
         $label.toggleAttribute("data-mhs-hidden", !revealed);
         if (active) {
-            $area.title = revealed ? "Click to hide" : "Keep hovering to reveal";
+            // Sin tooltip mientras está oculto: aparecería cuando ya se está por revelar.
+            if (revealed) $area.title = "Click to hide";
+            else $area.removeAttribute("title");
             $label.setAttribute("aria-description", revealed ? "Press Enter to hide" : "Press Enter to reveal");
         }
     }
