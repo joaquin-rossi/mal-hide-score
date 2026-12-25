@@ -2,7 +2,7 @@
 
 Chrome extension that hides anime and manga scores on [MyAnimeList](https://myanimelist.net) to avoid spoilers.
 
-![](docs/demo.gif)
+![Revealing a score by hovering and changing the options in the popup](docs/demo.gif)
 
 ## Install
 
