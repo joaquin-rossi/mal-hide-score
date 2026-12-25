@@ -1,49 +1,46 @@
+// En /stats, las celdas <td> son los nombres de las filas del gráfico, no puntajes.
+const LABELS = ".score-label:not(td)";
+
+// Etiqueta -> función que la vuelve a ocultar con el cutoff actual.
+const hiders = new WeakMap();
+
+let cutoff;
+
 chrome.storage.sync.get(["cutoff"], (config) => {
-    if (!run(config)) {
-        const obs = new MutationObserver(() => {
-            if (run(config)) {
-                obs.disconnect();
-            }
-        });
-        obs.observe(document.documentElement, { childList: true, subtree: true });
-    }
+    cutoff = config.cutoff;
+    run();
+
+    // Las etiquetas van llegando mientras carga la página.
+    new MutationObserver(run)
+        .observe(document.documentElement, { childList: true, subtree: true });
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "sync" && changes.cutoff) {
-        const config = {
-            cutoff: changes.cutoff.newValue,
-        };
-        run(config);
+        cutoff = changes.cutoff.newValue;
+        document.querySelectorAll(LABELS).forEach($label => hiders.get($label)?.());
     }
 });
 
-let score;
+function run() {
+    document.querySelectorAll(LABELS).forEach($label => {
+        if (hiders.has($label)) return;
 
-function run({cutoff}) {
-    const $labels = document.querySelectorAll(".score-label");
-    if ($labels.length == 0) return false;
+        // En los listados, la etiqueta también tiene un ícono: solo se cambia el texto.
+        const $text = [...$label.childNodes]
+            .find($node => $node.nodeType === Node.TEXT_NODE && $node.data.trim());
+        if (!$text || isNaN(Number($text.data))) return; // sin cargar o "N/A"
 
-    if (!score) {
-        const labelScore = Number($labels[0].textContent);
-        if (isNaN(labelScore)) return false;
-        score = labelScore;
-    }
-
-    const labelHidden = cutoff == null ? "-" :
-        score < cutoff ? `< ${cutoff}` : `≥ ${cutoff}`;
-
-    $labels.forEach($label => {
-        $label.innerText = labelHidden;
-        $label.setAttribute("label-hidden", labelHidden);
-        setupReveal($label);
+        const hide = setupReveal($label, $text);
+        hiders.set($label, hide);
+        hide();
     });
-
-    return true;
 }
 
-function setupReveal($label) {
+function setupReveal($label, $text) {
     const HOLD_MS = 2000;
+    const scoreText = $text.data;
+    const score = Number(scoreText);
 
     $label.parentElement.removeAttribute("title");
 
@@ -53,6 +50,12 @@ function setupReveal($label) {
     let $overlay;
     let start;
     let raf;
+
+    function hide() {
+        $text.data = cutoff == null ? "-" :
+            score < cutoff ? `< ${cutoff}` : `≥ ${cutoff}`;
+        revealed = false;
+    }
 
     function create() {
         const pos = getComputedStyle($label).position;
@@ -102,7 +105,7 @@ function setupReveal($label) {
         if (revealed) return;
         create();
         timer = setTimeout(() => {
-            $label.textContent = score;
+            $text.data = scoreText;
             revealed = true;
             cleanup();
         }, HOLD_MS);
@@ -111,7 +114,8 @@ function setupReveal($label) {
 
     $label.addEventListener("click", () => {
         if (!revealed) return;
-        $label.textContent = $label.getAttribute("label-hidden",);
-        revealed = false;
+        hide();
     });
+
+    return hide;
 }
