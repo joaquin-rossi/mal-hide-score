@@ -6,8 +6,9 @@ const hiders = new WeakMap();
 
 let cutoff;
 
-chrome.storage.sync.get(["cutoff"], (config) => {
+chrome.storage.sync.get(["cutoff", "hideRanking"], (config) => {
     cutoff = config.cutoff;
+    setHideRanking(config.hideRanking);
     run();
 
     // Las etiquetas van llegando mientras carga la página.
@@ -16,11 +17,18 @@ chrome.storage.sync.get(["cutoff"], (config) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "sync" && changes.cutoff) {
+    if (area !== "sync") return;
+
+    if (changes.hideRanking) setHideRanking(changes.hideRanking.newValue);
+    if (changes.cutoff) {
         cutoff = changes.cutoff.newValue;
         document.querySelectorAll(LABELS).forEach($label => hiders.get($label)?.());
     }
 });
+
+function setHideRanking(hideRanking) {
+    document.documentElement.toggleAttribute("data-mhs-show-ranking", !hideRanking);
+}
 
 function run() {
     document.querySelectorAll(LABELS).forEach($label => {
@@ -29,11 +37,17 @@ function run() {
         // En los listados, la etiqueta también tiene un ícono: solo se cambia el texto.
         const $text = [...$label.childNodes]
             .find($node => $node.nodeType === Node.TEXT_NODE && $node.data.trim());
-        if (!$text || isNaN(Number($text.data))) return; // sin cargar o "N/A"
+        if (!$text) return; // sin cargar
+
+        if (isNaN(Number($text.data))) { // "N/A"
+            $label.setAttribute("data-mhs-ready", "");
+            return;
+        }
 
         const hide = setupReveal($label, $text);
         hiders.set($label, hide);
         hide();
+        $label.setAttribute("data-mhs-ready", "");
     });
 }
 
@@ -99,6 +113,7 @@ function setupReveal($label, $text) {
 
         $label.style.position = "";
         $label.style.overflow = "";
+        $label.style.transform = "";
     }
 
     $label.addEventListener("mouseenter", () => {

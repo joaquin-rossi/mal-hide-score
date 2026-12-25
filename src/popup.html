@@ -15,6 +15,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            min-height: 30px;
         }
 
         label {
@@ -28,9 +29,10 @@
             width: 28px;
             height: 28px;
             cursor: pointer;
+            touch-action: manipulation;
         }
 
-        input {
+        input[type="number"] {
             width: 50px;
             text-align: center;
             color: #fff;
@@ -59,7 +61,7 @@
             type="checkbox"
         >
 
-        <button id="cutoff-dec">−</button>
+        <button id="cutoff-dec" aria-label="Decrease cutoff">−</button>
 
         <input
             id="cutoff-number"
@@ -70,7 +72,16 @@
             step="0.1"
         >
 
-        <button id="cutoff-inc">+</button>
+        <button id="cutoff-inc" aria-label="Increase cutoff">+</button>
+    </div>
+
+    <div class="row">
+        <label for="hide-ranking">Hide ranking</label>
+
+        <input
+            id="hide-ranking"
+            type="checkbox"
+        >
     </div>
 
     <script src="popup.js"></script>

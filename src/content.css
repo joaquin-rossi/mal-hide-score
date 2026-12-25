@@ -1,0 +1,6 @@
+/* Se ocultan desde el primer render; content.js los muestra cuando corresponde. */
+.score-label:not(td):not([data-mhs-ready]),
+html:not([data-mhs-show-ranking]) .numbers.ranked,
+html:not([data-mhs-show-ranking]) .js-statistics-info[data-id="info2"] {
+    visibility: hidden !important;
+}
