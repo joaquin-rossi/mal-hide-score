@@ -1,9 +1,9 @@
 const DEFAULTS = {
     enabled: true,
     cutoff: null,
-    hideRanking: false,
+    hideRanking: true,
     holdMs: 2000,
-    visibleStatuses: [2, 3], // completed, on hold
+    visibleStatuses: [2, 3, 4], // completed, on hold, dropped
 };
 
 // Estados de la lista del usuario, con los números que usa MAL.

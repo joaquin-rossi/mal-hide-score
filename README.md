@@ -18,9 +18,9 @@ In the extension popup you can:
 
 - Turn the extension off without uninstalling it.
 - **Above or below hint**: instead of `-`, show only whether the score is below (`< 7`) or at least (`≥ 7`) the number you choose.
-- **Hide ranking**: also replace the ranking with `-`.
+- **Hide ranking**: also replace the ranking with `-`. On by default.
 - **Hover to reveal**: choose how long it takes to reveal a score.
-- **Don't hide titles I've marked as**: keep scores visible depending on the title's status in your list, by default Completed and On hold.
+- **Don't hide titles I've marked as**: keep scores visible depending on the title's status in your list, by default On hold, Completed and Dropped.
 
 ## Development
 

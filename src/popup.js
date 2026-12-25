@@ -27,9 +27,9 @@ chrome.storage.sync.get({
     enabled: true,
     cutoff: null,
     lastCutoff: DEFAULT_CUTOFF,
-    hideRanking: false,
+    hideRanking: true,
     holdMs: 2000,
-    visibleStatuses: [2, 3], // completed, on hold
+    visibleStatuses: [2, 3, 4], // completed, on hold, dropped
 }, config => {
     $enabled.checked = config.enabled;
     $cutoffEnable.checked = config.cutoff != null;
