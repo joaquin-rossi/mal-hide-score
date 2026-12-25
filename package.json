@@ -1,0 +1,16 @@
+{
+    "name": "mal-hide-score",
+    "private": true,
+    "type": "module",
+    "license": "AGPL-3.0-only",
+    "scripts": {
+        "lint": "eslint .",
+        "test": "playwright test"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.66.0",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0"
+    }
+}

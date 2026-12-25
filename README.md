@@ -26,4 +26,19 @@ In the extension popup you can:
 
 Open `chrome://extensions`, enable developer mode, choose "Load unpacked" and select `src/`.
 
+```sh
+npm install
+npx playwright install chromium
+npm run lint
+npm test
+```
+
+The tests load the extension in Chromium and use simplified copies of MyAnimeList pages, in `tests/pages/`.
+
 `make dist` builds the zip for the Chrome Web Store.
+
+To release a version, update `version` in `src/manifest.json`, merge it, and push a matching tag, such as `v1.1.0`. GitHub Actions runs the tests and creates the release with the zip.
+
+## Privacy
+
+The extension does not collect any data. See the [privacy policy](PRIVACY.md).

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "MyAnimeList hide score",
-    "version": "1.0",
+    "version": "1.1.0",
     "description": "Hide anime and manga scores on MyAnimeList to avoid spoilers.",
     "permissions": [
         "storage"
