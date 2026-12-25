@@ -50,7 +50,7 @@ function clamp(value) {
 function render() {
     $settings.disabled = !$enabled.checked;
     $cutoffRow.hidden = !$cutoffEnable.checked;
-    $cutoffExample.textContent = `< ${cutoff} or ≥ ${cutoff}`;
+    $cutoffExample.textContent = `Shows < ${cutoff} or ≥ ${cutoff}`;
 }
 
 function save() {
